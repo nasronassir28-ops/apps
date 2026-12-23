@@ -54,7 +54,8 @@
       var meta=[];if(a.version)meta.push('الإصدار '+a.version);if(a.size)meta.push(a.size);
       if(meta.length)info.appendChild(el('div','meta',meta.join(' · ')));
       c.appendChild(ic);c.appendChild(info);
-      if(url){var b=el('a','btn','تحميل');b.href=url;b.rel='noopener';c.appendChild(b)}
+      if(a.slug){var g=el('a','btn','الشرح والتحميل');g.href='app.html?id='+encodeURIComponent(a.slug);c.appendChild(g)}
+      else if(url){var b=el('a','btn','تحميل');b.href=url;b.rel='noopener';c.appendChild(b)}
       list.appendChild(c);
     });
   }).catch(function(){document.getElementById('list').appendChild(el('p','err','تعذّر تحميل قائمة التطبيقات.'))});
