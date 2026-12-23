@@ -5,9 +5,10 @@
     {
       "name": "المساعد البيطري",
       "desc": "تطبيق يساعد مربّي المواشي والبيطريين في التشخيص والمتابعة.",
-      "version": "1.0",
-      "file": "VetAssistant.apk",
-      "icon": "🐑"
+      "version": "2.0",
+      "icon": "🐑",
+      "url": "https://github.com/nasronassir28-ops/vet-assistant-apk/releases/latest/download/vet-assistant-native.apk",
+      "size": "10.6 MB"
     }
   ]
 }
