@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>إدارة التفعيل</title>
+<style>
+  :root{--bg:#f4f6fb;--card:#fff;--tx:#131a2e;--mut:#59647e;--pri:#2b4fd8;--ok:#1b8a4b;--warn:#c27a00;--bad:#c0392b;--ln:#d5dcec}
+  @media (prefers-color-scheme:dark){:root{--bg:#0b1020;--card:#151c32;--tx:#e8ecf8;--mut:#9da9c6;--pri:#8fa8ff;--ok:#4cd08a;--warn:#f0b34a;--bad:#ff8a7d;--ln:#2b3656}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.6}
+  header{padding:18px 16px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+  h1{margin:0;font-size:1.3rem}
+  main{max-width:760px;margin:0 auto;padding:0 14px 40px}
+  button{font:inherit;border:0;border-radius:12px;padding:9px 14px;cursor:pointer;background:var(--pri);color:#fff;font-weight:700}
+  @media (prefers-color-scheme:dark){button{color:#0b1230}}
+  button.gh{background:transparent;color:var(--pri);border:1px solid var(--ln)}
+  button.bad{background:var(--bad)}
+  .tabs{display:flex;gap:8px;margin:6px 0 12px;flex-wrap:wrap}
+  .tabs button{background:var(--card);color:var(--tx);border:1px solid var(--ln)}
+  .tabs button.on{background:var(--pri);color:#fff}
+  input{font:inherit;padding:9px 12px;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:var(--tx);width:100%}
+  .c{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:14px;margin:10px 0}
+  .r{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .n{font-weight:700}
+  .m{color:var(--mut);font-size:.85rem}
+  .tag{display:inline-block;padding:1px 10px;border-radius:99px;font-size:.78rem;font-weight:700;border:1px solid currentColor}
+  .ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  #msg{color:var(--mut);text-align:center;margin:30px 0}
+</style>
+</head>
+<body>
+<header><h1>إدارة التفعيل</h1><div><span id="who" class="m"></span> <button id="out" class="gh" hidden>خروج</button></div></header>
+<main>
+  <div id="login" hidden style="text-align:center;margin-top:40px"><p class="m">سجّل الدخول بحساب المالك.</p><button id="in">الدخول بحساب جوجل</button></div>
+  <div id="app" hidden>
+    <input id="q" placeholder="ابحث برمز الجهاز أو الاسم أو الهاتف">
+    <div class="tabs"><button id="t1" class="on">الطلبات</button><button id="t2">الكل</button></div>
+    <div id="list"></div>
+  </div>
+  <p id="msg"></p>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,getDocs,doc,updateDoc,Timestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyB9zdlYRGQYhTn2cSg1xwhQNtP-j3rsjDM",authDomain:"vet-assistant-dz.firebaseapp.com",projectId:"vet-assistant-dz"});
+const auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const DAY=864e5;
+let rows=[],tab=1;
+const fmt=t=>t?t.toDate().toLocaleDateString('ar-DZ',{year:'numeric',month:'2-digit',day:'2-digit'}):'—';
+function status(d){
+  const now=Date.now();
+  if(d.revoked)return['موقوف','bad'];
+  if(d.until&&d.until.toMillis()>now)return['مفعّل حتى '+fmt(d.until),'ok'];
+  const te=d.firstSeen.toMillis()+7*DAY;
+  if(now<te)return['تجربة حتى '+fmt(Timestamp.fromMillis(te)),'warn'];
+  return['منتهٍ','bad'];
+}
+async function load(){
+  $('msg').textContent='جارٍ التحميل…';
+  try{
+    const s=await getDocs(collection(db,'licenses'));
+    rows=s.docs.map(x=>({id:x.id,...x.data()})).filter(d=>d.firstSeen).sort((a,b)=>b.firstSeen.toMillis()-a.firstSeen.toMillis());
+    $('msg').textContent='';render();
+  }catch(e){$('msg').textContent='تعذّر التحميل: '+(e.code||e.message)}
+}
+async function act(id,data){
+  try{await updateDoc(doc(db,'licenses',id),data);await load()}catch(e){alert('فشل: '+(e.code||e.message))}
+}
+function render(){
+  const q=$('q').value.trim().toLowerCase(),box=$('list');box.textContent='';
+  const list=rows.filter(d=>(tab===2||d.requested)&&(!q||(d.id.slice(0,8)+' '+(d.name||'')+' '+(d.phone||'')+' '+(d.model||'')).toLowerCase().includes(q)));
+  if(!list.length){box.innerHTML='<p id="msg">لا توجد عناصر.</p>';return}
+  list.forEach(d=>{
+    const [st,cl]=status(d),c=document.createElement('div');c.className='c';
+    const code=d.id.slice(0,8).toUpperCase();
+    const top=document.createElement('div');top.className='r';
+    const l=document.createElement('div');
+    const n=document.createElement('div');n.className='n';n.textContent=(d.name||'بدون اسم')+' · '+code;
+    const m=document.createElement('div');m.className='m';m.textContent=[d.phone,d.model,'أول تشغيل '+fmt(d.firstSeen)].filter(Boolean).join(' · ');
+    l.append(n,m);
+    const t=document.createElement('span');t.className='tag '+cl;t.textContent=st;
+    top.append(l,t);c.append(top);
+    const a=document.createElement('div');a.className='acts';
+    const b=(txt,fn,cls)=>{const x=document.createElement('button');x.textContent=txt;if(cls)x.className=cls;x.onclick=fn;a.append(x)};
+    const ext=days=>()=>{
+      const base=Math.max(Date.now(),d.until?d.until.toMillis():0);
+      act(d.id,{until:Timestamp.fromMillis(base+days*DAY),revoked:false,requested:false});
+    };
+    b('تفعيل سنة',ext(365));
+    b('تفعيل 6 أشهر',ext(182),'gh');
+    b('تمديد 7 أيام',ext(7),'gh');
+    if(d.revoked)b('رفع الإيقاف',()=>act(d.id,{revoked:false}),'gh');else b('إيقاف',()=>{if(confirm('إيقاف هذا الجهاز؟'))act(d.id,{revoked:true})},'bad');
+    c.append(a);box.append(c);
+  });
+}
+$('q').oninput=render;
+$('t1').onclick=()=>{tab=1;$('t1').className='on';$('t2').className='';render()};
+$('t2').onclick=()=>{tab=2;$('t2').className='on';$('t1').className='';render()};
+$('in').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>{$('msg').textContent='تعذّر الدخول: '+(e.code||e.message)});
+$('out').onclick=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{
+  const on=!!u&&!u.isAnonymous;
+  $('login').hidden=on;$('app').hidden=!on;$('out').hidden=!on;$('who').textContent=on?u.email:'';
+  if(on)load();
+});
+</script>
+</body>
+</html>

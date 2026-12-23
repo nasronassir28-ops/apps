@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function admin() {
+      return request.auth != null
+        && request.auth.token.email == 'nasronassir28@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    match /licenses/{id} {
+      // الجهاز يقرأ سجله فقط (المعرّف رمز طويل غير قابل للتخمين)
+      allow get: if request.auth != null;
+      // صفحة الإدارة وحدها تعرض القائمة وتحذف
+      allow list, delete: if admin();
+      // أول تشغيل: ينشئ الجهاز سجله بوقت الخادم، ولا يمكنه كتابة until أو revoked
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['firstSeen', 'model', 'name', 'phone', 'requested'])
+        && request.resource.data.firstSeen == request.time;
+      // الجهاز يحدّث اسمه وهاتفه وطلبه فقط، والمالك يحدّث كل شيء
+      allow update: if admin()
+        || (request.auth != null
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['model', 'name', 'phone', 'requested']));
+    }
+  }
+}
