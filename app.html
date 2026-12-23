@@ -49,12 +49,14 @@
     document.getElementById('tg').textContent=a.tagline||'';
     var s=el('section');s.appendChild(el('p','desc',a.desc||''));
     var b=el('a','btn','تحميل التطبيق (APK)');b.href=a.url;b.rel='noopener';s.appendChild(el('div')).appendChild(document.createElement('br'));s.appendChild(b);
-    var meta=[];if(a.version)meta.push('الإصدار '+a.version);if(a.size)meta.push(a.size);meta.push('أندرويد 7 فأحدث');
+    var meta=[];if(a.version)meta.push('الإصدار '+a.version);if(a.size)meta.push(a.size);meta.push(a.req?'':'أندرويد 7 فأحدث');if(a.req)meta=[a.req,'الإصدار '+(a.version||'')];
     s.appendChild(el('div','meta',meta.join(' · ')));m.appendChild(s);
     if(a.features)m.appendChild(sec('المميزات',a.features));
+    if(a.video){var vs=el('section');vs.appendChild(el('h2',null,'فيديو الشرح'));var v=document.createElement('video');v.controls=true;v.preload='none';v.style.cssText='width:100%;border-radius:16px';v.src=a.video;vs.appendChild(v);m.appendChild(vs)}
     if(a.shots&&a.shots.length){var ss=el('section');ss.appendChild(el('h2',null,'صور من التطبيق'));var row=el('div','shots');a.shots.forEach(function(x){var f=el('figure'),im=el('img');im.src='shots/'+x.img;im.alt=x.cap||'';im.loading='lazy';f.appendChild(im);if(x.cap)f.appendChild(el('figcaption',null,x.cap));row.appendChild(f)});ss.appendChild(row);m.appendChild(ss)}
     if(a.guide){var gs=el('section');gs.appendChild(el('h2',null,'طريقة العمل'));a.guide.forEach(function(x){var r=el('div','step'),c=el('div');c.appendChild(el('b',null,x.t));c.appendChild(el('span',null,x.p));r.appendChild(c);gs.appendChild(r)});m.appendChild(gs)}
     if(a.steps)m.appendChild(sec('طريقة التثبيت',a.steps,true));
+    if(a.faq){var fs=el('section');fs.appendChild(el('h2',null,'أسئلة شائعة'));a.faq.forEach(function(x){var dt=document.createElement('details');dt.style.margin='8px 0';var sm=document.createElement('summary');sm.textContent=x.q;sm.style.cssText='font-weight:700;cursor:pointer';dt.appendChild(sm);dt.appendChild(el('p','desc',x.a));fs.appendChild(dt)});m.appendChild(fs)}
     if(a.activation)m.appendChild(sec('التفعيل',a.activation,true));
   }).catch(function(){m.appendChild(el('section',null,'تعذّر تحميل البيانات.'))});
 })();
