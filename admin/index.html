@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>إدارة التفعيل</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2b4fd8">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   :root{--bg:#f4f6fb;--card:#fff;--tx:#131a2e;--mut:#59647e;--pri:#2b4fd8;--ok:#1b8a4b;--warn:#c27a00;--bad:#c0392b;--ln:#d5dcec}
   @media (prefers-color-scheme:dark){:root{--bg:#0b1020;--card:#151c32;--tx:#e8ecf8;--mut:#9da9c6;--pri:#8fa8ff;--ok:#4cd08a;--warn:#f0b34a;--bad:#ff8a7d;--ln:#2b3656}}
@@ -109,5 +113,6 @@ onAuthStateChanged(auth,u=>{
   if(on)load();
 });
 </script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});</script>
 </body>
 </html>
