@@ -22,6 +22,12 @@
   a.btn{display:block;background:var(--pri);color:#fff;text-decoration:none;padding:14px;border-radius:16px;font-weight:700;text-align:center;font-size:1.05rem}
   @media (prefers-color-scheme:dark){a.btn{color:#0b1230}}
   .meta{text-align:center;color:var(--mut);font-size:.8rem;margin-top:8px}
+  .step{display:flex;gap:12px;margin:12px 0;align-items:flex-start}
+  .step b{display:block}.step span{color:var(--mut);font-size:.92rem}
+  .shots{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+  .shots figure{margin:0;flex:none;width:200px;scroll-snap-align:start}
+  .shots img{width:100%;border-radius:16px;border:1px solid var(--ln);display:block}
+  .shots figcaption{font-size:.8rem;color:var(--mut);text-align:center;margin-top:6px}
   .back{display:block;text-align:center;color:var(--pri);margin:0 0 30px}
 </style>
 </head>
@@ -46,6 +52,8 @@
     var meta=[];if(a.version)meta.push('الإصدار '+a.version);if(a.size)meta.push(a.size);meta.push('أندرويد 7 فأحدث');
     s.appendChild(el('div','meta',meta.join(' · ')));m.appendChild(s);
     if(a.features)m.appendChild(sec('المميزات',a.features));
+    if(a.shots&&a.shots.length){var ss=el('section');ss.appendChild(el('h2',null,'صور من التطبيق'));var row=el('div','shots');a.shots.forEach(function(x){var f=el('figure'),im=el('img');im.src='shots/'+x.img;im.alt=x.cap||'';im.loading='lazy';f.appendChild(im);if(x.cap)f.appendChild(el('figcaption',null,x.cap));row.appendChild(f)});ss.appendChild(row);m.appendChild(ss)}
+    if(a.guide){var gs=el('section');gs.appendChild(el('h2',null,'طريقة العمل'));a.guide.forEach(function(x){var r=el('div','step'),c=el('div');c.appendChild(el('b',null,x.t));c.appendChild(el('span',null,x.p));r.appendChild(c);gs.appendChild(r)});m.appendChild(gs)}
     if(a.steps)m.appendChild(sec('طريقة التثبيت',a.steps,true));
     if(a.activation)m.appendChild(sec('التفعيل',a.activation,true));
   }).catch(function(){m.appendChild(el('section',null,'تعذّر تحميل البيانات.'))});
